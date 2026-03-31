@@ -35,4 +35,80 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { signup, login };
+const AdminLogin = async (req, res) => {
+
+  const { email, password } = req.body;
+
+  try {
+
+    // Find user
+    const user = await User.findOne({ email });
+
+    if (!user) {
+
+      return res.status(400).json({
+        message: 'Invalid email or password'
+      });
+
+    }
+
+    // Check password
+    const isMatch =
+      await user.matchPassword(password);
+
+    if (!isMatch) {
+
+      return res.status(400).json({
+        message: 'Invalid email or password'
+      });
+
+    }
+
+    // ✅ Check role (important)
+    if (user.role !== "admin") {
+
+      return res.status(403).json({
+        message: "Access denied. Not an admin."
+      });
+
+    }
+
+    // Create token
+    const token = jwt.sign(
+
+      {
+        id: user._id,
+        role: user.role   // include role
+      },
+
+      process.env.JWT_SECRET,
+
+      {
+        expiresIn: '1d'
+      }
+
+    );
+
+    // ✅ Send role to frontend
+    res.json({
+
+      token,
+      role: user.role
+
+    });
+
+  }
+
+  catch (err) {
+
+    console.error(err);
+
+    res.status(500).json({
+      message: 'Server error'
+    });
+
+  }
+
+};
+
+module.exports = { signup, login, AdminLogin };
