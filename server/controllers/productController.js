@@ -1,4 +1,16 @@
 const Product = require('../models/Product');
+const createProduct = async (req, res) => {
+  try {
+    const { name, description, price } = req.body;
+    const image = req.file ? `/uploads/${req.file.filename}` : null;
+
+    const product = new Product({ name, description, price, image });
+    await product.save();
+    res.status(201).json(product);
+  } catch (err) {
+    res.status(500).json({ message: 'Server error' });
+  }
+};
 
 const getProducts = async (req, res) => {
   try {
@@ -21,4 +33,4 @@ const getProductById = async (req, res) => {
   }
 };
 
-module.exports = { getProducts, getProductById };
+module.exports = { createProduct, getProducts, getProductById };
